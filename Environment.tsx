@@ -3,7 +3,7 @@ import {useFrame} from '@react-three/fiber';
 import {BallCollider, CuboidCollider, CylinderCollider, RigidBody} from '@react-three/rapier';
 import * as THREE from 'three';
 import {THEME, getConfig} from './constants';
-import {createSeededRandom} from './utils';
+import {createSeededRandom} from './utils/helper';
 
 interface PropPlacement {
   x: number;
