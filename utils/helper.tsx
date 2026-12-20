@@ -1121,3 +1121,14 @@ export function createSeededRandom(seed: number = 12345) {
 export function isBodyAlive(body: any): boolean {
   return body != null && body.isValid();
     }
+export function toVec3(value: any): [number, number, number] {
+  if (Array.isArray(value)) {
+    return [value[0] ?? 0, value[1] ?? 0, value[2] ?? 0];
+  }
+
+  if (value && typeof value === 'object') {
+    return [value.x ?? 0, value.y ?? 0, value.z ?? 0];
+  }
+
+  return [0, 0, 0];
+    }
