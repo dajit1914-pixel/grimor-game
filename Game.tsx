@@ -11,7 +11,7 @@ import {ValleyEnvironment} from './Environment';
 import {InputSnapshot, useInput} from './input';
 import {approach, shapeStick, type TouchState} from './TouchControls';
 import {EnemyArchetype, EnemyDescriptor, HudSnapshot} from './types';
-import {GameState, gameAudio, isBodyAlive, toVec3, usePageVisibility} from './utils';
+import {GameState, gameAudio, isBodyAlive, toVec3, usePageVisibility} from  './utils/helper';
 
 declare interface PlaygroundWindow extends Window {
   __PLAYGROUND_RENDER_ON_CAPTURE__?: boolean;
