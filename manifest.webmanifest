@@ -1,0 +1,8 @@
+{
+  "name": "Grimoire Vale",
+  "short_name": "Grimoire Vale",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#10151b",
+  "theme_color": "#10151b"
+}
