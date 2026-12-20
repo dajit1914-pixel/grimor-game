@@ -1118,3 +1118,6 @@ export function createSeededRandom(seed: number = 12345) {
     return (value - 1) / 2147483646;
   };
     }
+export function isBodyAlive(body: any): boolean {
+  return body != null && body.isValid();
+    }
