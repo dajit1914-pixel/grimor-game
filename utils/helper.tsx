@@ -1111,3 +1111,10 @@ export function usePageVisibility(): boolean {
   }, []);
   return visible;
 }
+export function createSeededRandom(seed: number = 12345) {
+  let value = seed;
+  return function () {
+    value = (value * 16807) % 2147483647;
+    return (value - 1) / 2147483646;
+  };
+    }
