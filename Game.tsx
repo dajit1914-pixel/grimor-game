@@ -1740,22 +1740,16 @@ function Scene({
 }
 
 function canCreateWebGLContext(): boolean {
-  if (typeof document === 'undefined') return true;
+  if (typeof document === 'undefined') return false;
+
   try {
-    const probeCanvas = document.createElement('canvas');
-    probeCanvas.width = 1;
-    probeCanvas.height = 1;
-    const gl = probeCanvas.getContext('webgl2');
-    if (!gl) return false;
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    probeCanvas.width = 0;
-    probeCanvas.height = 0;
-    return true;
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2');
+    return gl !== null;
   } catch {
     return false;
   }
 }
-
 function WebGlUnavailableFallback() {
   return (
     <div role="alert" className="w-full h-full flex items-center justify-center bg-slate-950 text-slate-200 p-6 text-center text-sm">
