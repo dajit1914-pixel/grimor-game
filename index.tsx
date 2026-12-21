@@ -1,55 +1,65 @@
+import React, {Component, type ErrorInfo, type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
 
-// Self-contained in immutable index.tsx so LLM edits to input.ts cannot break
-// entrypoint imports or drop protection for @react-three/drei PointerLockControls.
-const SAFE_POINTER_LOCK_PATCHED = '__playgroundSafePointerLockPatched__';
+class ErrorBoundary extends Component<
+  {children: ReactNode},
+  {error: string | null}
+> {
+  state = {error: null as string | null};
 
-function ensureSafePointerLockPatch(): void {
-  if (typeof Element === 'undefined' || !Element.prototype) return;
-  try {
-    if (Reflect.get(Element.prototype, SAFE_POINTER_LOCK_PATCHED)) return;
-    const nativeRequestPointerLock = Element.prototype.requestPointerLock;
-    if (typeof nativeRequestPointerLock !== 'function') return;
-    Object.defineProperty(Element.prototype, SAFE_POINTER_LOCK_PATCHED, {
-      value: true,
-      configurable: true,
-    });
-    Element.prototype.requestPointerLock = function patchedRequestPointerLock(
-      this: Element,
-      ...args: Parameters<Element['requestPointerLock']>
-    ): ReturnType<Element['requestPointerLock']> {
-      try {
-        const result = nativeRequestPointerLock.apply(this, args);
-        Promise.resolve(result).catch(() => {});
-        return result;
-      } catch (err) {
-        const rejected = Promise.reject(err);
-        rejected.catch(() => {});
-        return rejected;
-      }
-    };
-  } catch {
-    // Ignore frozen Element.prototype realms.
+  static getDerivedStateFromError(error: Error) {
+    return {error: error?.stack || error?.message || String(error)};
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('Game crashed:', error, info);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={errorStyle}>
+          <h2>Grimoire Vale - Loading Error</h2>
+          <pre>{this.state.error}</pre>
+        </div>
+      );
+    }
+    return this.props.children;
   }
 }
 
-ensureSafePointerLockPatch();
+const errorStyle: React.CSSProperties = {
+  position: 'fixed',
+  inset: 0,
+  zIndex: 999999,
+  overflow: 'auto',
+  padding: '20px',
+  background: '#160d12',
+  color: '#ffffff',
+  fontSize: '14px',
+  whiteSpace: 'pre-wrap',
+  overflowWrap: 'anywhere',
+};
+
+window.addEventListener('error', (event) => {
+  console.error('JavaScript error:', event.message, event.error);
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  console.error('Promise error:', event.reason);
+});
 
 const rootElement = document.getElementById('root');
+
 if (!rootElement) {
   throw new Error('Root element not found');
 }
-const root = createRoot(rootElement);
 
-root.render(
-  <div
-    style={{
-      position: 'relative',
-      width: '100vw',
-      height: '100vh',
-      overflow: 'hidden',
-    }}>
-    <App />
+createRoot(rootElement).render(
+  <div style={{width: '100vw', height: '100vh', overflow: 'hidden'}}>
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </div>,
 );
